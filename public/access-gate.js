@@ -129,11 +129,11 @@
     '#qf-gate-lost[hidden]{display:none;}',
     '#qf-gate-lost input{width:100%;box-sizing:border-box;border:1px solid #e7eaee;border-radius:10px;padding:10px 12px;',
     '  font:inherit;font-size:15px;color:#101828;margin:6px 0 8px;}',
-    '#qf-gate-lost button{border:0;border-radius:10px;background:#0d7a6f;color:#fff;font:inherit;font-weight:600;',
-    '  font-size:14px;padding:9px 16px;cursor:pointer;}',
+    '#qf-gate-lost button{border:0;border-radius:10px;background:linear-gradient(135deg,#fc5603,#fda307);color:#fff;',
+    '  font:inherit;font-weight:600;font-size:14px;padding:9px 16px;cursor:pointer;}',
     '#qf-gate-lost-msg{margin:8px 0 0;color:#475467;}',
     '.qf-gate-extra{margin:12px 0 0;font-size:12.5px;line-height:1.55;color:#98a2b3;}',
-    '.qf-gate-extra a{color:#0d7a6f;}'
+    '.qf-gate-extra a{color:#fc5603;}'
   ].join('');
   document.head.appendChild(css);
 
