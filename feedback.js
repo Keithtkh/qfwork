@@ -146,6 +146,42 @@ Respond with ONLY a raw JSON object. No markdown fences, no text before or after
     (pacing ? `PACING DATA (real, measured): the candidate spoke ${pacing.words} words across ${pacing.turns} answer(s) (averaging ${pacing.avgWordsPerTurn} words per answer) during a ${pacing.durationSeconds}-second conversation.\n\n` : '') +
     `Analyze this response against the rubric and return the JSON.`;
 
+  return callGroq(systemPrompt, userMessage, 3000);
+}
+
+// ── Presence only: camera observations → the "Presence on camera" section ──
+// The camera (perception) analysis often lands well after the transcript, so
+// the main report is written without it and this small call fills in the
+// presence section when it arrives. Returns { presenceFeedback, presencePoints }.
+async function generatePresence({ scenarioTitle, visualObservations }) {
+  const systemPrompt = `You are an experienced workplace communication coach. You have GENUINE observations of a candidate from their CAMERA during a ${scenarioTitle || 'workplace'} role-play, captured by a vision model asked about eye contact, facial expression, body language, confidence/composure and engagement. Build an on-camera "presence" assessment using ONLY these observations. Do NOT invent any visual detail beyond what is given, and do NOT comment on physical appearance (clothing, skin, hair, glasses) — only communication-relevant presence. Speak directly to the candidate ("You held steady eye contact…") and tie it to what matters in THIS scenario.
+
+Respond with ONLY a raw JSON object:
+{
+  "presenceFeedback": "<a 2-3 sentence overall verdict on their on-camera presence, written as something genuinely seen>",
+  "presencePoints": [
+    "<'Eye contact — <specific observation and what it signals>'>",
+    "<'Facial expression & engagement — <specific observation>'>",
+    "<'Body language & posture — <specific observation>'>",
+    "<'Confidence & composure — <specific observation>'>"
+  ]
+}`;
+  const userMessage =
+    `SCENARIO: ${scenarioTitle}\n\n` +
+    `VISUAL OBSERVATIONS (real, from the camera during the call):\n"${visualObservations}"\n\n` +
+    `Return the JSON.`;
+  const out = await callGroq(systemPrompt, userMessage, 800);
+  return {
+    presenceFeedback: typeof out.presenceFeedback === 'string' ? out.presenceFeedback : '',
+    presencePoints:   Array.isArray(out.presencePoints) ? out.presencePoints.filter(p => typeof p === 'string' && p) : []
+  };
+}
+
+// ── One Groq chat call that must return a JSON object ──────────────────
+async function callGroq(systemPrompt, userMessage, maxTokens) {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) throw new Error('GROQ_API_KEY is not set on the server.');
+
   const ctrl = new AbortController();
   const to = setTimeout(() => ctrl.abort(), 30000); // never hang on Groq
   let groqResponse;
@@ -160,7 +196,7 @@ Respond with ONLY a raw JSON object. No markdown fences, no text before or after
           // Overridable so a model retirement never requires a code change.
           model:       process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
           temperature: 0.45,
-          max_tokens:  3000,
+          max_tokens:  maxTokens,
           response_format: { type: 'json_object' },
           messages: [
             { role: 'system', content: systemPrompt },
@@ -196,4 +232,4 @@ Respond with ONLY a raw JSON object. No markdown fences, no text before or after
   }
 }
 
-module.exports = { SCENARIO_RUBRICS, generateFeedback };
+module.exports = { SCENARIO_RUBRICS, generateFeedback, generatePresence };

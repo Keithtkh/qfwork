@@ -61,6 +61,17 @@
   .scn p{ margin:0 0 10px; font-size:13.5px; color:var(--mut); line-height:1.5; }
   .scn .go{ font-size:13px; font-weight:600; color:var(--teal); }
   .home-foot{ color:var(--mut); font-size:13px; margin-top:26px; }
+  /* Getting started: how a visitor gets a trial code (booking → email → practise) */
+  .start{ margin:30px 0 8px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; }
+  .start-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .start-head h2{ margin:0; font-size:18px; }
+  .start-head a{ text-decoration:none; background:#FC5603; color:#fff; padding:8px 14px; border-radius:10px; font-weight:600; font-size:13.5px; }
+  .start ol{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; counter-reset:st; }
+  .start li{ counter-increment:st; font-size:13.5px; line-height:1.5; color:var(--mut); }
+  .start li b{ display:flex; align-items:center; gap:8px; color:var(--ink); font-size:14px; margin-bottom:3px; }
+  .start li b::before{ content:counter(st); width:22px; height:22px; flex:none; border-radius:50%; background:#fff1e9; color:#FC5603; display:grid; place-items:center; font-size:12px; }
+  .start-note{ margin:14px 0 0; font-size:13px; color:var(--mut); }
+  @media (max-width:760px){ .start ol{ grid-template-columns:1fr; } }
 
   /* ── HOME: product showcase ──
      A two-column hero: the headline and copy carry the left, a compact mock of
@@ -173,6 +184,25 @@
      to that photo's aspect ratio, so widths come out proportional to aspect and
      every photo lands on the same height with nothing cropped. If you swap a
      photo, update its --ar (width / height) and its width/height attributes. */
+  /* Stay in touch + site footer */
+  .connect{ margin-top:52px; padding:26px; border-radius:16px; background:var(--card); border:1px solid var(--line);
+            display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .connect h2{ margin:0 0 6px; font-size:22px; letter-spacing:-.02em; font-weight:600; }
+  .connect p{ margin:0; color:var(--mut); font-size:14px; }
+  .connect-links{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .connect-links a{ display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink); font-weight:600; font-size:13.5px;
+                    border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  .connect-links a:hover{ border-color:#FC5603; color:#FC5603; }
+  .connect-links a[hidden]{ display:none; }
+  .connect > div{ flex:1 1 320px; }
+  .connect form{ display:flex; flex-wrap:wrap; gap:8px; flex:1 1 300px; max-width:420px; }
+  .connect input{ flex:1 1 180px; min-width:0; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; font-size:14px; }
+  .connect button{ border:0; border-radius:10px; background:#FC5603; color:#fff; font:inherit; font-weight:600; font-size:14px; padding:10px 16px; cursor:pointer; }
+  .connect-msg{ flex-basis:100%; font-size:13px; color:var(--mut); }
+  .site-foot{ max-width:1100px; margin:40px auto 0; padding:22px 16px 34px; border-top:1px solid var(--line);
+              display:flex; gap:16px; flex-wrap:wrap; justify-content:space-between; font-size:13px; color:var(--mut); }
+  .site-foot a{ color:var(--mut); }
+  .site-foot nav{ display:flex; gap:16px; flex-wrap:wrap; }
   .company{ margin-top:52px; padding-top:38px; border-top:1px solid var(--line); }
   .company-head{ max-width:600px; margin:0 0 26px; }
   .company-head h2{ margin:0 0 8px; font-size:26px; letter-spacing:-.02em; font-weight:600; }
@@ -266,6 +296,16 @@
   .spinner{ width:38px; height:38px; border:3px solid var(--line); border-top-color:var(--teal); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 18px; }
   @keyframes spin{ to{ transform:rotate(360deg);} }
   .busy small{ display:block; margin-top:8px; font-size:12.5px; color:var(--mut); }
+  .busy-steps{ list-style:none; margin:20px auto 0; padding:0; display:inline-flex; flex-direction:column; gap:9px; text-align:left; font-size:14px; }
+  .busy-steps[hidden]{ display:none; }
+  .busy-steps li{ display:flex; align-items:center; gap:10px; color:var(--mut); }
+  .busy-steps li i{ width:18px; height:18px; flex:none; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-style:normal; font-size:11px; }
+  .busy-steps li.on{ color:var(--ink, #101828); font-weight:600; }
+  .busy-steps li.on i{ border-color:var(--teal); border-top-color:transparent; animation:spin 1s linear infinite; }
+  .busy-steps li.done i{ border-color:var(--teal); background:var(--teal); color:#fff; animation:none; }
+  .busy-steps li.done i::before{ content:'✓'; }
+  .presence-wait{ display:flex; align-items:center; gap:10px; color:var(--mut); font-size:14px; }
+  .presence-wait .spinner{ width:16px; height:16px; border-width:2px; margin:0; flex:none; }
 
   /* ── FEEDBACK ── */
   h1.fbtitle{ font-size:30px; letter-spacing:-.02em; margin:0 0 18px; font-weight:600; }
@@ -442,6 +482,23 @@
       </div>
     </section>
 
+    <!-- ── Getting started ──
+         How a visitor gets in: the free call they book is with our team, and
+         booking it is what emails them a one-time trial code. -->
+    <section class="start" aria-labelledby="startHead">
+      <div class="start-head">
+        <h2 id="startHead">New here? How to get your free trial</h2>
+        <a href="/book.html">Book a free call →</a>
+      </div>
+      <ol>
+        <li><b>Book a free call</b>Pick a time for a free 1-on-1 consultation with our coaching team.</li>
+        <li><b>Get your trial code</b>We email you a one-time code right after you book. Check your spam folder too.</li>
+        <li><b>Practise with the AI</b>Pick a scenario below, enter the code and talk for about 5 minutes. Your report follows seconds later.</li>
+        <li><b>Meet your coach</b>At the time you booked, we go through your report with you and how to improve.</li>
+      </ol>
+      <p class="start-note">Already have a code? Just pick a scenario below.</p>
+    </section>
+
     <div class="grid" id="scnGrid"></div>
     <p class="home-foot">🎧 Headphones recommended · you'll be asked for camera &amp; microphone access.</p>
 
@@ -537,6 +594,25 @@
                onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'shot-missing',textContent:'Photo coming soon'}))" />
         </figure>
       </div>
+    </section>
+
+    <!-- ── Stay in touch ──
+         PLACEHOLDER: the LinkedIn link is not set yet (CONTACT.linkedin below),
+         and "Keep me updated" opens an email to us instead of saving to a list. -->
+    <section class="connect" aria-labelledby="connectHead">
+      <div>
+        <h2 class="serif" id="connectHead">Stay in touch</h2>
+        <p>Interested in working together, or want to hear when we launch new features?</p>
+        <div class="connect-links">
+          <a id="contactEmail" href="mailto:hello@qfworkai.com">✉ hello@qfworkai.com</a>
+          <a id="contactLinkedin" href="#" target="_blank" rel="noopener">in&nbsp; LinkedIn</a>
+        </div>
+      </div>
+      <form id="keepPosted" onsubmit="return keepMePosted(event)">
+        <input type="email" id="keepEmail" placeholder="Your email" required autocomplete="email" aria-label="Your email" />
+        <button type="submit">Keep me updated</button>
+        <span class="connect-msg" id="keepMsg"></span>
+      </form>
     </section>
   </section>
 
@@ -680,6 +756,11 @@
       <div class="spinner"></div>
       <div id="busyText">Connecting…</div>
       <small id="busySub"></small>
+      <ul class="busy-steps" id="busySteps" hidden>
+        <li data-step="transcript"><i></i>Reading your transcript</li>
+        <li data-step="voice"><i></i>Analysing your voice</li>
+        <li data-step="writing"><i></i>Writing your feedback</li>
+      </ul>
     </div>
   </section>
 
@@ -688,8 +769,35 @@
 
 </main>
 
+<footer class="site-foot">
+  <span>© QFwork.ai · Hong Kong</span>
+  <nav>
+    <a href="/privacy.html">Privacy &amp; your data</a>
+    <a href="mailto:hello@qfworkai.com">hello@qfworkai.com</a>
+  </nav>
+</footer>
+
 <script>
 const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+// Contact details for the "Stay in touch" section. PLACEHOLDER: set linkedin
+// to the company page URL; while it is blank the LinkedIn button is hidden.
+const CONTACT = { email: 'hello@qfworkai.com', linkedin: '' };
+(function initContact(){
+  const li = $('contactLinkedin');
+  if (li) { if (CONTACT.linkedin) li.href = CONTACT.linkedin; else li.hidden = true; }
+})();
+// PLACEHOLDER until there is a mailing list: opens an email to us with their address.
+function keepMePosted(e){
+  e.preventDefault();
+  const addr = $('keepEmail').value.trim();
+  if (!addr) return false;
+  const body = `Hi QFwork team,\n\nPlease keep me updated about QFwork.ai.\n\nMy email: ${addr}\n`;
+  window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('Keep me updated')}&body=${encodeURIComponent(body)}`;
+  $('keepMsg').textContent = 'Opening your email app… just press send.';
+  return false;
+}
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
@@ -774,7 +882,22 @@ document.querySelectorAll('.scn').forEach(el =>
 
 // ── view switching (class-based, robust) ──
 function show(id){ ['home','precall','devcheck','room','busy','fb'].forEach(s => $(s).classList.toggle('active', s===id)); window.scrollTo(0,0); }
-function busy(text, sub){ $('busyText').textContent = text; $('busySub').textContent = sub || ''; show('busy'); }
+function busy(text, sub, steps){
+  $('busyText').textContent = text; $('busySub').textContent = sub || '';
+  $('busySteps').hidden = !steps;
+  if(steps) busyStep('transcript');
+  show('busy');
+}
+// Ticks off the report steps on the loading screen, up to the current one.
+function busyStep(stage){
+  const order = ['transcript','voice','writing'];
+  const at = order.indexOf(stage);
+  if(at < 0) return;
+  document.querySelectorAll('#busySteps li').forEach((li, i) => {
+    li.classList.toggle('done', i < at);
+    li.classList.toggle('on',   i === at);
+  });
+}
 function goHome(){ show('home'); }
 // Brand/logo click → back to the starting screen, dropping any active call.
 function goToStart(){ stopTimer(); abandonCall(); stopDevCheck(); try { $('frame').src = 'about:blank'; } catch(e){} show('home'); }
@@ -1252,7 +1375,7 @@ async function endCall(reason){
   $('frame').src = 'about:blank';
   // Make the automatic cut-off read as intentional rather than as a dropped call.
   busy(reason === 'timeup' ? 'Time’s up — building your report…' : 'Analysing your workplace English…',
-       'Transcript, voice audio and camera observations — this can take up to a minute');
+       'Usually ready in about 15 seconds', true);
   try{
     // 1) ship the mic recording for the tone/pacing/clarity analysis (best-effort)
     if (wav){
@@ -1262,42 +1385,45 @@ async function endCall(reason){
         });
       }catch(e){ console.warn('Voice upload failed — continuing without audio analysis:', e); }
     }
-    // 2) request the full feedback report
-    const r = await fetch('/api/interview-feedback', {
+    // 2) request the full feedback report. The request only returns once the
+    //    report is written, so meanwhile ask for progress to tick off the steps.
+    const convId = state.conversationId;
+    let postDone = false, postErr = null, expired = false;
+    fetch('/api/interview-feedback', {
       method:'POST', headers:{'Content-Type':'application/json', ...QFAccess.headers()},
       body: JSON.stringify({
-        conversationId: state.conversationId,
+        conversationId: convId,
         scenarioTitle: state.scenarioTitle,
         durationSeconds: Math.round((Date.now() - (state.callStart || Date.now())) / 1000)
       })
-    });
-    
-    if (r.status === 401) { state.ending = false; return QFAccess.expired(); }
-    const initialData = await r.json();
-    if (!r.ok) throw new Error(initialData.error || 'Could not start feedback generation.');
+    }).then(async r => {
+      if (r.status === 401) { expired = true; return; }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) postErr = d.error || 'Could not generate feedback.';
+    }).catch(e => { postErr = e.message || 'Could not reach the server.'; })
+      .finally(() => { postDone = true; });
 
-    // 3) Poll for the result
+    // 3) Poll for the result (and the current step) until it is ready
     let reportData = null;
-    for (let i = 0; i < 40; i++) { // Try for up to 2 minutes
-      await new Promise(resolve => setTimeout(resolve, 3000)); // wait 3s
-      const pollRes = await fetch(`/api/interview-feedback/status/${state.conversationId}`);
-      const pollData = await pollRes.json();
-      
-      if (pollData.status === 'done') {
-        reportData = pollData;
-        break;
-      }
+    const started = Date.now();
+    while (!reportData && Date.now() - started < 150000) {
+      if (expired) { state.ending = false; return QFAccess.expired(); }
+      if (postErr) throw new Error(postErr);
+      const wasDone = postDone;
+      const pollData = await fetch(`/api/interview-feedback/status/${encodeURIComponent(convId)}`)
+        .then(r => r.json()).catch(() => ({}));
+      if (pollData.status === 'done') { reportData = pollData; break; }
+      if (pollData.stage) busyStep(pollData.stage);
+      // The request finished but no report is waiting: it failed without saying why.
+      if (wasDone && !postErr && !expired) throw new Error('Could not generate feedback. Please try again.');
+      await sleep(800);
     }
-
     if (!reportData) throw new Error('Report generation timed out. Please try again.');
 
-    state.conversationId = null;
-    renderFeedback(reportData.feedback, reportData.voiceStats, reportData.tier, reportData.locked);
-    //const data = await r.json();
-    //if(r.status === 401){ state.ending = false; return QFAccess.expired(); }
-    //if(!r.ok) throw new Error(data.error || 'Could not generate feedback.');
-    //state.conversationId = null;            // call fully finished — nothing to abandon
-    //renderFeedback(data.feedback, data.voiceStats, data.tier, data.locked);
+    state.conversationId = null;            // call fully finished — nothing to abandon
+    renderFeedback(reportData.feedback, reportData.voiceStats, reportData.tier, reportData.locked,
+                   { presencePending: !reportData.feedback?.presenceFeedback && reportData.tier !== 'sales' });
+    waitForPresence(convId, reportData);
   }catch(e){ showError(e.message); }
   finally{ state.ending = false; $('endBtn').disabled = false; }
 }
@@ -1334,6 +1460,49 @@ function band(score){
 // The withheld text never arrives from the server, so there is nothing here to
 // un-blur: what gets blurred is a skeleton, and the real content is genuinely
 // absent from the DOM, the print view and the HTML export.
+// "Presence on camera": filled, locked, still on its way, or absent.
+function presenceSection(f, lockedSet, pending){
+  if(f.presenceFeedback) return `<div class="sec presence-sec"><h3>Presence on camera</h3><p>${escapeHtml(f.presenceFeedback)}</p>
+      ${Array.isArray(f.presencePoints) && f.presencePoints.filter(Boolean).length ? `<ul>${f.presencePoints.filter(Boolean).map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
+      <p class="foot" style="margin-top:9px;">Observed live by the AI's vision during the call — eye contact, expression, posture and engagement (genuinely seen by the camera, not inferred from text).</p></div>`;
+  if(lockedSet.has('presence')) return lockedSec('Presence on camera',
+      'The AI’s vision watched your eye contact, expression, posture and composure throughout the call. Your expert will walk you through what it saw.', 'presence-sec');
+  if(pending) return `<div class="sec presence-sec"><h3>Presence on camera</h3>
+      <p class="presence-wait"><span class="spinner"></span>Still reviewing your camera footage — this section will appear here in a moment.</p></div>`;
+  return '';
+}
+
+// The camera analysis often lands after the report. Ask for it for a while
+// and slot it into the report on screen (and the copy kept for after login).
+async function waitForPresence(convId, reportData){
+  const started = Date.now();
+  let p = null;
+  while (Date.now() - started < 75000) {
+    await sleep(2500);
+    const r = await fetch(`/api/interview-feedback/presence/${encodeURIComponent(convId)}`).catch(() => null);
+    if (!r) continue;
+    if (r.status === 202) continue;
+    p = await r.json().catch(() => null);
+    break;
+  }
+  const slot = $('presenceSlot');
+  if (!slot) return;                         // the user has moved on
+  const f = reportData.feedback;
+  const locked = new Set(reportData.locked || []);
+  if (p && p.status === 'done') {
+    if (p.locked) { locked.add('presence'); reportData.locked = [...locked]; }
+    else { f.presenceFeedback = p.presenceFeedback; f.presencePoints = p.presencePoints; }
+    try {
+      const pending = JSON.parse(sessionStorage.getItem('qfPendingReport') || 'null');
+      if (pending) {
+        pending.reportJson = f; pending.locked = reportData.locked || [];
+        sessionStorage.setItem('qfPendingReport', JSON.stringify(pending));
+      }
+    } catch (_) {}
+  }
+  slot.innerHTML = presenceSection(f, locked, false);
+}
+
 function lockedSec(title, why, extraClass){
   return `<div class="sec locked ${extraClass || ''}">
     <h3>${title}<span class="lock-tag">🔒 In your review</span></h3>
@@ -1365,7 +1534,7 @@ function bookingCta(url, variant){
   </div>`;
 }
 
-function renderFeedback(f, voiceStats, tier, locked){
+function renderFeedback(f, voiceStats, tier, locked, opts){
   if(!f) return showError('Empty feedback.');
   const sc = f.scores || {}, da = f.deliveryAnalysis || {};
   const va = f.voiceAnalysis || {};
@@ -1410,13 +1579,7 @@ function renderFeedback(f, voiceStats, tier, locked){
       ${metric('Confidence', sc.confidence)}${metric('Vocabulary', sc.vocabulary)}
     </div>
     <div class="sec"><h3>Summary</h3><p>${escapeHtml(f.summary||'')}</p></div>
-    ${f.presenceFeedback ? `<div class="sec presence-sec"><h3>Presence on camera</h3><p>${escapeHtml(f.presenceFeedback)}</p>
-      ${Array.isArray(f.presencePoints) && f.presencePoints.filter(Boolean).length ? `<ul>${f.presencePoints.filter(Boolean).map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
-      <p class="foot" style="margin-top:9px;">Observed live by the AI's vision during the call — eye contact, expression, posture and engagement (genuinely seen by the camera, not inferred from text).</p></div>`
-      : lockedSet.has('presence')
-        ? lockedSec('Presence on camera',
-            'The AI’s vision watched your eye contact, expression, posture and composure throughout the call. Your expert will walk you through what it saw.', 'presence-sec')
-        : ''}
+    <div id="presenceSlot">${presenceSection(f, lockedSet, opts && opts.presencePending)}</div>
     <div class="cols">
       <div class="sec good-sec"><h3>What worked</h3><ul>${(f.strengths||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>
         ${f.strengthsHeldBack ? `<p class="lock-why">＋ ${f.strengthsHeldBack} more strength${f.strengthsHeldBack>1?'s':''} identified <span class="lock-tag">🔒 In your review</span></p>` : ''}</div>

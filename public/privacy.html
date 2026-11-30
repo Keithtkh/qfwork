@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy &amp; your data — QFwork.ai</title>
+  <meta name="description" content="What QFwork.ai collects during a practice session, where it is stored, who processes it and how to delete it." />
+  <link rel="icon" href="logo-mark.png" />
+  <!--
+    Plain-language privacy page. Keep it in step with the code: if a new
+    service starts receiving user data, or something new is stored, add it
+    here and update the "Last updated" date.
+  -->
+  <style>
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f6f8fa;
+      color: #101828;
+      line-height: 1.6;
+    }
+    .header {
+      background: #fff;
+      border-bottom: 1px solid #e7eaee;
+      padding: 15px 26px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .header a { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; }
+    .header img { width: 34px; height: 34px; }
+    .header .brand { font-weight: 700; font-size: 16px; }
+    .header .brand span { color: #fc5603; }
+    .content { max-width: 760px; margin: 0 auto; padding: 40px 22px 70px; }
+    h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 8px; line-height: 1.2; }
+    .updated { color: #667085; font-size: 13px; margin: 0 0 26px; }
+    h2 { font-size: 19px; letter-spacing: -0.01em; margin: 34px 0 10px; }
+    p, li { font-size: 15px; }
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { margin: 6px 0; }
+    .summary {
+      background: #fff;
+      border: 1px solid #e7eaee;
+      border-left: 4px solid #fc5603;
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    .summary ul { margin: 0; }
+    .card { background: #fff; border: 1px solid #e7eaee; border-radius: 14px; padding: 6px 20px; }
+    .row { padding: 14px 0; border-bottom: 1px solid #eef2f4; }
+    .row:last-child { border-bottom: 0; }
+    .row b { display: block; font-size: 15px; }
+    .row span { color: #475467; font-size: 14.5px; }
+    .content a { color: #fc5603; font-weight: 600; text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+    .back { display: inline-block; margin-top: 34px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="/exam.html"><img src="logo-mark.png" alt="" /><div class="brand">QFwork<span>.ai</span></div></a>
+  </div>
+
+  <main class="content">
+    <h1>Privacy &amp; your data</h1>
+    <p class="updated">Last updated 29 November 2026</p>
+
+    <div class="summary">
+      <ul>
+        <li><b>Your CV and your voice recording are not kept.</b> They are held in memory during your session and deleted once your report is written.</li>
+        <li><b>Your report is only saved if you log in.</b> Otherwise it stays in your browser tab and is gone when you close it.</li>
+        <li><b>We don't sell your data</b>, and we don't use your sessions to train AI models.</li>
+        <li><b>You can delete everything</b> from your account settings, or by emailing us.</li>
+      </ul>
+    </div>
+
+    <h2>What happens during a practice session</h2>
+    <p>When you practise, a few things are needed to build your report:</p>
+    <ul>
+      <li><b>Live video and audio.</b> Your conversation with the AI partner runs through Tavus, our video AI provider. Tavus turns the conversation into a transcript and describes what the camera sees: eye contact, expression, posture and engagement. It does not judge your appearance.</li>
+      <li><b>Voice recording.</b> Your microphone audio is sent to our server to measure pace, pauses, intonation and clarity. Part of that uses Groq's speech-to-text. The recording is deleted once it has been analysed, or after 20 minutes if the session never finishes.</li>
+      <li><b>Your CV (optional).</b> If you upload one, its text is used to tailor the conversation and your feedback, then deleted. If you leave mid-call, it is deleted then.</li>
+      <li><b>The context you type</b> (role, company and similar) is used to set up the conversation.</li>
+    </ul>
+    <p>Your transcript, the camera notes and the voice measurements are sent to Groq, which writes the feedback report.</p>
+
+    <h2>What we store, and where</h2>
+    <div class="card">
+      <div class="row">
+        <b>Your account (if you register)</b>
+        <span>Your email address and a scrambled (hashed) version of your password. We never see your actual password. Stored in our database on Neon (managed Postgres).</span>
+      </div>
+      <div class="row">
+        <b>Your saved reports (if you're logged in)</b>
+        <span>The scenario, your score and the written feedback, so you can see them again in your dashboard. Stored in the same database.</span>
+      </div>
+      <div class="row">
+        <b>Reports when you're not logged in</b>
+        <span>Kept only in your browser tab, so you can save it by logging in. Closing the tab removes it.</span>
+      </div>
+      <div class="row">
+        <b>Server logs</b>
+        <span>Our server logs record each report so we can recover one if it's lost. The logs live with our hosting provider and are only seen by our team.</span>
+      </div>
+      <div class="row">
+        <b>Trial codes</b>
+        <span>If you book a session, we keep your email address and the trial code we sent you, so the same email gets the same code.</span>
+      </div>
+      <div class="row">
+        <b>Subscriptions (if you pay)</b>
+        <span>Payments are handled by Stripe. We never see or store your card details. We keep your email, your access code and the status of your subscription.</span>
+      </div>
+    </div>
+
+    <h2>Services that handle your data</h2>
+    <p>We only share data with the services needed to run QFwork.ai:</p>
+    <ul>
+      <li><b>Tavus</b>: the live AI video conversation, transcript and camera analysis.</li>
+      <li><b>Groq</b>: speech-to-text and writing the feedback report.</li>
+      <li><b>Neon</b>: our database for accounts and saved reports.</li>
+      <li><b>Railway</b>: hosts our server and its logs.</li>
+      <li><b>Brevo</b> and <b>Resend</b>: send emails such as account verification and trial codes.</li>
+      <li><b>Calendly</b>: booking your free consultation.</li>
+      <li><b>Stripe</b>: payments, if you subscribe.</li>
+    </ul>
+    <p>Each of these services processes data under its own privacy policy. Some run their systems outside Hong Kong.</p>
+
+    <h2>How we use it</h2>
+    <ul>
+      <li>To run your practice session and write your report.</li>
+      <li>To show your past reports when you log in.</li>
+      <li>To prepare for your consultation, if you book one.</li>
+      <li>To fix problems and improve the product, using our logs.</li>
+    </ul>
+    <p>We don't sell your data, share it for advertising or use your sessions to train AI models.</p>
+
+    <h2>Your choices</h2>
+    <ul>
+      <li><b>Delete a report:</b> from your dashboard.</li>
+      <li><b>Delete your account:</b> in Settings. This removes your account and all your saved reports.</li>
+      <li><b>Anything else</b>, such as a copy of your data or removal from our logs: email <a href="mailto:hello@qfworkai.com">hello@qfworkai.com</a> and we'll take care of it.</li>
+    </ul>
+
+    <h2>Questions</h2>
+    <p>Email us at <a href="mailto:hello@qfworkai.com">hello@qfworkai.com</a>. We're happy to explain anything on this page.</p>
+
+    <a class="back" href="/exam.html">← Back to QFwork.ai</a>
+  </main>
+</body>
+</html>

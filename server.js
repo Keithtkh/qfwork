@@ -11,7 +11,9 @@
 //  • POST /api/analyze              → text practice → feedback report
 //  • POST /api/conversation         → start a live Tavus video session
 //  • POST /api/voice-sample/:id     → receive the mic recording (WAV) for voice analysis
-//  • POST /api/interview-feedback   → transcript + perception + voice audio → feedback report
+//  • POST /api/interview-feedback   → transcript + voice audio → feedback report
+//  • GET  /api/interview-feedback/status/:id   → report ready? (and which step it is on)
+//  • GET  /api/interview-feedback/presence/:id → camera section, added after the report
 //  • POST /api/abandon              → best-effort end of an abandoned call (stops billing)
 //
 //  BOOKING & CODES:
@@ -53,7 +55,7 @@ const cors    = require('cors');
 const http    = require('http');
 require('dotenv').config();
 
-const { generateFeedback } = require('./feedback');
+const { generateFeedback, generatePresence } = require('./feedback');
 const { analyzeVoice }     = require('./voice-metrics');
 const { createConversation, getConversationTranscript, endConversation, ensurePerceptionLayer } = require('./tavus');
 const access = require('./access');
@@ -391,6 +393,7 @@ app.post('/api/abandon', async (req, res) => {
     console.log(`[tavus] call abandoned, ending conversation ${conversationId}`);
     endConversation(conversationId); // best-effort, don't block the response
     voiceStore.delete(conversationId);
+    cvStore.delete(conversationId);      // the CV is never kept past the call
   }
   return res.status(204).end();
 });
@@ -400,7 +403,9 @@ app.post('/api/abandon', async (req, res) => {
 // POST /api/interview-feedback  — end of call → transcript + voice → feedback
 //   body: { conversationId, scenarioTitle }
 // ============================================================
-const tempReports = new Map(); // conversationId -> feedback object
+const tempReports   = new Map(); // conversationId -> feedback object
+const reportStage   = new Map(); // conversationId -> 'transcript' | 'voice' | 'writing' (loading screen)
+const presenceStore = new Map(); // conversationId -> { status: 'pending' | 'done' | 'none', ... }
 
 app.post('/api/interview-feedback', async (req, res) => {
   const session = access.requireSession(req, res);
@@ -410,6 +415,7 @@ app.post('/api/interview-feedback', async (req, res) => {
   if (!conversationId || !scenario) {
     return res.status(400).json({ error: 'Missing conversationId or unknown scenario.' });
   }
+  reportStage.set(conversationId, 'transcript');
   try {
     // Kick off the voice analysis (DSP + Groq Whisper) IN PARALLEL with the
     // transcript polling below — it finishes well within the polling window.
@@ -421,18 +427,15 @@ app.post('/api/interview-feedback', async (req, res) => {
 
     await endConversation(conversationId); // stop the stream so the transcript finalises
 
-    // The transcript is NOT ready the instant a call ends — poll for it,
-    // breaking as soon as we have the candidate's speech.
-    // Transcript and the perception (facial/body-language) analysis arrive as
-    // SEPARATE events — perception lands a while AFTER the transcript.
-    // So once we have the transcript, keep polling a bounded grace period for
-    // perception too, so a persona with no vision data never blocks forever.
+    // The transcript is NOT ready the instant a call ends — poll for it and
+    // move on as soon as the candidate's speech is there. The camera
+    // (perception) analysis arrives as a SEPARATE event, often 20 s or more
+    // after the transcript. We no longer wait for it: the report is written
+    // now, and finishPresence() adds the presence section when it lands.
     let result = { userText: '', dialogue: '', perception: '', rawTurns: [], raw: null };
-    let foundAt = 0;
-    const MAX = 20;                 // ~60 s worst case for the transcript itself
-    const PERCEPTION_GRACE = 8;     // ~24 s extra wait for perception after the transcript
+    const MAX = 40;                 // ~60 s worst case for the transcript itself
     for (let attempt = 1; attempt <= MAX; attempt++) {
-      await sleep(attempt === 1 ? 2000 : 3000);
+      await sleep(attempt === 1 ? 1000 : 1500);
       try {
         result = await getConversationTranscript(conversationId);
       } catch (e) {
@@ -440,17 +443,11 @@ app.post('/api/interview-feedback', async (req, res) => {
         continue;
       }
       const haveTranscript = result.userText && result.userText.length >= 15;
-      const havePerception = !!result.perception;
       const evTypes = (result.raw && Array.isArray(result.raw.events)) ? result.raw.events.map(e => e.event_type) : [];
-      console.log(`[tavus] poll ${attempt}/${MAX} - turns: ${result.rawTurns?.length || 0}, chars: ${result.userText?.length || 0}, perception: ${havePerception ? 'yes' : 'no'} | events: ${JSON.stringify(evTypes)}`);
-      if (haveTranscript && !foundAt) foundAt = attempt;
-      if (haveTranscript && havePerception) break;               // both ready → done
-      if (foundAt && attempt - foundAt >= PERCEPTION_GRACE) {    // perception is late/absent → move on
-        console.log('[tavus] transcript ready; perception did not arrive within the grace window, continuing without it');
-        break;
-      }
+      console.log(`[tavus] poll ${attempt}/${MAX} - turns: ${result.rawTurns?.length || 0}, chars: ${result.userText?.length || 0}, perception: ${result.perception ? 'yes' : 'no'} | events: ${JSON.stringify(evTypes)}`);
+      if (haveTranscript) break;
     }
-    console.log(`[tavus] perception analysis: ${result.perception ? result.perception.length + ' chars captured' : 'NONE captured'}`);
+    console.log(`[tavus] perception analysis: ${result.perception ? result.perception.length + ' chars captured' : 'not yet — will be added to the report when it arrives'}`);
     if (result.perception) console.log(`         "${result.perception.slice(0, 160)}"`);
 
     if (!result.userText || result.userText.length < 15) {
@@ -474,6 +471,7 @@ app.post('/api/interview-feedback', async (req, res) => {
     const pacing = { words, turns, avgWordsPerTurn: Math.round(words / turns), durationSeconds: dur };
 
     // Voice analysis result (was running in parallel with the polling above).
+    reportStage.set(conversationId, 'voice');
     const voiceMetrics = await voicePromise;
     if (voiceMetrics) {
       console.log(`[voice] metrics ready - ${voiceMetrics.promptLines.length} measurement line(s)${voiceMetrics.errors.length ? ` | partial: ${voiceMetrics.errors.join('; ')}` : ''}`);
@@ -486,6 +484,7 @@ app.post('/api/interview-feedback', async (req, res) => {
     const cv = cvStore.get(conversationId) || '';
     cvStore.delete(conversationId);
 
+    reportStage.set(conversationId, 'writing');
     const feedback = await generateFeedback({
       transcript:         result.userText,
       scenarioTitle,
@@ -501,12 +500,14 @@ app.post('/api/interview-feedback', async (req, res) => {
     console.log('[report-full]', JSON.stringify(feedback));
 
     // Save the report to the database if the user is logged in
+    let reportId = null;
     if (req.session.userId) {
       try {
-        await pool.query(
-          'INSERT INTO reports (user_id, scenario_title, overall_score, report_json) VALUES ($1, $2, $3, $4)',
+        const saved = await pool.query(
+          'INSERT INTO reports (user_id, scenario_title, overall_score, report_json) VALUES ($1, $2, $3, $4) RETURNING id',
           [req.session.userId, scenarioTitle, feedback.overallScore, feedback]
         );
+        reportId = saved.rows[0].id;
         console.log(`[db] Saved report for user ${req.session.userId}`);
       } catch (err) {
         console.error('[db] Failed to save report:', err);
@@ -528,6 +529,17 @@ app.post('/api/interview-feedback', async (req, res) => {
       voiceStats: voiceMetrics ? voiceMetrics.uiStats : null
     });
 
+    // No camera analysis yet: keep waiting for it in the background. The
+    // browser asks /api/interview-feedback/presence/:id and slots it in.
+    if (!result.perception) {
+      presenceStore.set(conversationId, { status: 'pending' });
+      finishPresence({ conversationId, scenarioTitle, tier: session.tier, reportId, feedback })
+        .catch(e => {
+          console.log(`[presence] failed: ${e.message}`);
+          presenceStore.set(conversationId, { status: 'none' });
+        });
+    }
+
     return res.status(200).json({ ok: true, message: 'Processing complete' });
 
     /*return res.status(200).json({
@@ -540,20 +552,71 @@ app.post('/api/interview-feedback', async (req, res) => {
   } catch (error) {
     console.error('Interview feedback error:', error.message);
     return res.status(502).json({ error: error.message });
+  } finally {
+    reportStage.delete(conversationId);
   }
 });
+
+// Waits (in the background) for the late camera analysis, writes the
+// "Presence on camera" section from it, and adds that to the saved report.
+async function finishPresence({ conversationId, scenarioTitle, tier, reportId, feedback }) {
+  // Forget the result if the browser never collects it.
+  const forgetLater = () => setTimeout(() => presenceStore.delete(conversationId), 10 * 60 * 1000).unref();
+
+  let perception = '';
+  for (let i = 0; i < 20 && !perception; i++) {   // ~40 s more
+    await sleep(2000);
+    try { perception = (await getConversationTranscript(conversationId)).perception || ''; }
+    catch (e) { console.log(`[presence] fetch failed: ${e.message}`); }
+  }
+  if (!perception) {
+    console.log(`[presence] ${conversationId} — no camera analysis arrived; report stays without it`);
+    presenceStore.set(conversationId, { status: 'none' });
+    return forgetLater();
+  }
+
+  const presence = await generatePresence({ scenarioTitle, visualObservations: perception });
+  if (!presence.presenceFeedback) {
+    presenceStore.set(conversationId, { status: 'none' });
+    return forgetLater();
+  }
+  console.log(`[presence] ${conversationId} — added (${presence.presencePoints.length} points)`);
+
+  if (reportId) {
+    try {
+      await pool.query('UPDATE reports SET report_json = $1 WHERE id = $2', [{ ...feedback, ...presence }, reportId]);
+    } catch (err) {
+      console.error('[db] Failed to add presence to report:', err.message);
+    }
+  }
+  // The sales tier never sees presence; it only learns the section exists.
+  presenceStore.set(conversationId, tier === 'sales'
+    ? { status: 'done', locked: true }
+    : { status: 'done', locked: false, ...presence });
+  forgetLater();
+}
 
 app.get('/api/interview-feedback/status/:conversationId', (req, res) => {
   const { conversationId } = req.params;
   const report = tempReports.get(conversationId);
   
   if (!report) {
-    return res.status(202).json({ status: 'processing' }); // 202 means "not ready yet"
+    return res.status(202).json({ status: 'processing', stage: reportStage.get(conversationId) || null }); // 202 means "not ready yet"
   }
   
   // Delete it after sending so memory doesn't leak
   tempReports.delete(conversationId);
   return res.status(200).json({ status: 'done', ...report });
+});
+
+// The camera section, which can arrive after the report. 202 while waiting.
+app.get('/api/interview-feedback/presence/:conversationId', (req, res) => {
+  const { conversationId } = req.params;
+  const p = presenceStore.get(conversationId);
+  if (!p) return res.status(200).json({ status: 'none' });
+  if (p.status === 'pending') return res.status(202).json({ status: 'pending' });
+  presenceStore.delete(conversationId);
+  return res.status(200).json(p);
 });
 
 // ============================================================

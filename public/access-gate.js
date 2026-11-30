@@ -119,7 +119,7 @@
     '    <div class="qf-gate-name">QFwork<span>.ai</span></div>',
     '  </div>',
     '  <h2>Enter your access code</h2>',
-    '  <p class="qf-gate-lede" id="qf-gate-lede">Live practice sessions are invite-only while we are in trial. Enter the code from your invitation to begin.</p>',
+    '  <p class="qf-gate-lede" id="qf-gate-lede">Live practice sessions are invite-only while we are in trial. Enter the trial code we emailed you when you booked, or the code from your invitation.</p>',
     '  <form id="qf-gate-form" novalidate>',
     '    <label for="qf-gate-input">Access code</label>',
     '    <input id="qf-gate-input" type="text" name="code" autocomplete="off" autocapitalize="off"',
@@ -133,11 +133,12 @@
     '    Book a free trial session',
     '  </a>',
     '  <p class="qf-gate-foot">Book a FREE 1-on-1 consultation session with our team to get a free trial code. You will get advice based on your session report and learn more about how to improve.</p>',
+    '  <p class="qf-gate-foot" style="border-top:0;padding-top:0;margin-top:8px;"><a href="/privacy.html" target="_blank" rel="noopener">How we handle your data</a></p>',
     '</div>'
   ].join('');
 
   var input, btn, err, lede;
-  var DEFAULT_LEDE = 'Live practice sessions are invite-only while we are in trial. Enter the code from your invitation to begin.';
+  var DEFAULT_LEDE = 'Live practice sessions are invite-only while we are in trial. Enter the trial code we emailed you when you booked, or the code from your invitation.';
 
   // `label` names the thing the visitor just clicked, so the modal explains
   // itself ("…to start Salary Negotiation") instead of appearing out of
